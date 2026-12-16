@@ -1,0 +1,122 @@
+% ============================================================================
+\section{Resultados experimentais}\label{sec:resultados}
+
+\subsection{Modelo original}
+O baseline convergiu em 15 épocas (Fig.~\ref{fig:treino}). Ele alcançou 94,20\% de acurácia na
+validação e \textbf{93,79\% no teste} (IC 95\%: 93,34--94,25\%; F1-macro 0,938), com 174\,970
+parâmetros e 20,5 milhões de MACs por imagem. É um valor típico de uma CNN pequena treinada do zero
+no Fashion-MNIST \cite{xiao2017}. A oscilação da validação nas épocas iniciais vem da taxa de
+aprendizado alta combinada com BatchNorm, e desaparece quando o cosseno reduz a taxa. A diferença
+final entre treino e validação é pequena (0,8\,p.p.), sem sinal de sobreajuste.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.86\linewidth]{fig03_treino_baseline}
+  \caption{Curvas de treino do baseline. A acurácia de treino é medida com aumento de dados.}
+  \label{fig:treino}
+\end{figure}
+
+\subsection{Visão geral}
+A Tabela~\ref{tab:principal} reúne todas as métricas, e a Fig.~\ref{fig:tradeoff} posiciona cada
+configuração no plano custo $\times$ acurácia. O \textbf{controle} (baseline com 5 épocas extras de
+ajuste fino) ganhou só +0,19\pp, sem significância ($p=0{,}14$). Logo, as diferenças observadas nos
+modelos otimizados vêm das técnicas, e não do treino a mais.
+
+\input{tab_principal}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig05_tradeoff}
+  \caption{Compromisso entre acurácia e custo. Quanto mais para cima e para a esquerda, melhor. Os
+  pontos do grupo anotado têm a mesma arquitetura densa em FP32 e ficam praticamente sobrepostos.}
+  \label{fig:tradeoff}
+\end{figure}
+
+\input{tab_ganhos}
+
+\subsection{Poda não estruturada}
+O ajuste fino de 3 épocas recuperou quase toda a acurácia: 50\% e 70\% de esparsidade ficaram
+estatisticamente empatados com o baseline ($p=0{,}40$ e $p=0{,}33$), e 90\% custou 1,03\pp
+($p<0{,}001$). Sem ajuste fino, porém, a rede colapsa a partir de 70\% (80,7\%) e chega ao acaso em
+95\% (Fig.~\ref{fig:sens}, esquerda). Os pesos que sobram precisam ser readaptados.
+
+O ponto principal é o que \emph{não} mudou. O arquivo continua com 693~KB, os MACs continuam 20,5~M,
+e latência e throughput ficam dentro do ruído de medição (0,98--1,07$\times$). Os zeros ocupam o
+mesmo espaço e são multiplicados normalmente pelos kernels densos da CPU. O ganho fica
+\emph{latente}: comprimido com gzip, o modelo NE~90\% cai de 641~KB para 120~KB (5,3$\times$).
+Para aproveitá-lo seriam necessários formatos esparsos ou hardware que pule zeros.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{fig04_sensibilidade}
+  \caption{Sensibilidade sem ajuste fino. Esquerda: acurácia em função da esparsidade. Direita:
+  acurácia em função da precisão dos pesos, com quantização simulada simétrica por canal e
+  ativações em FP32.}
+  \label{fig:sens}
+\end{figure}
+
+\subsection{Poda estruturada}
+A remoção física de canais gerou redes menores e mais rápidas de verdade
+(Fig.~\ref{fig:estruturada}). Com 30\% dos canais removidos, os MACs caíram 2,1$\times$ e a latência
+1,59$\times$, com perda de 0,32\pp. Com 50\%, MACs 3,9$\times$ menores, latência 2,35$\times$ menor
+e perda de 1,01\pp. Com 70\%, latência 4,13$\times$ menor (0,276~ms, a menor de todo o estudo) e
+perda de 2,49\pp. Como os MACs caem com o produto $C_{in}C_{out}$ (Eq.~\ref{eq:macs}), remover 50\%
+dos canais corta cerca de 75\% do custo. A latência medida, porém, cai menos que os MACs, porque a
+sobrecarga fixa de cada operador pesa mais numa rede pequena. Sem ajuste fino, as três redes podadas
+ficam no nível do acaso (10--16\%): a remoção de canais desajusta as estatísticas da BatchNorm e as
+camadas seguintes, e as 5 épocas de ajuste fino são indispensáveis.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{fig07_poda_estruturada}
+  \caption{Poda estruturada: custo de inferência (MACs, eixo invertido) $\times$ acurácia, antes e
+  depois do ajuste fino.}
+  \label{fig:estruturada}
+\end{figure}
+
+\subsection{Quantização}
+A \textbf{PTQ INT8} foi praticamente ``de graça'': 93,82\% contra 93,79\% do baseline, com $p=0{,}77$.
+Os dois modelos discordam em só 45 das 10\,000 imagens. O arquivo ficou 3,37$\times$ menor (206~KB),
+o throughput subiu 6,4$\times$ (11\,902~img/s), e o pico de memória com lote de 256 caiu de 128 para
+50~MB, porque as ativações passam a ocupar 1~byte. A redução de tamanho fica abaixo dos 4$\times$
+teóricos porque o arquivo também guarda vieses em FP32, as escalas e pontos zero de cada canal e o
+grafo TorchScript. A calibração foi robusta: 32, 256 e 2\,048 imagens deram 93,75\%, 93,80\% e
+93,82\%.
+
+A \textbf{QAT} chegou a 93,84\%, sem diferença significativa em relação à PTQ, e custou 415~s de
+treino contra 1,9~s da PTQ. Como a PTQ já não perdia nada, a QAT não teve o que recuperar. A
+\textbf{quantização dinâmica} não teve efeito (1,00$\times$ em tudo), porque no PyTorch ela só atua
+nas camadas lineares, que aqui são uma única camada de 650 parâmetros. A varredura de bits
+(Fig.~\ref{fig:sens}, direita) mostra que 8 e 6~bits nos pesos são inofensivos, 4~bits custam 1,4\pp,
+3~bits custam 2,9\pp e 2~bits destroem a rede. Abaixo de 4~bits seria preciso QAT ou técnicas
+específicas.
+
+\subsection{Combinação e comportamento por classe}
+A combinação \textbf{poda estruturada 50\% + PTQ} reuniu os ganhos das duas técnicas. O arquivo
+ficou 9,4$\times$ menor (74~KB; 12,8$\times$ com gzip, 50~KB), o throughput 10,1$\times$ maior
+(18\,878~img/s com 1 thread e 34\,042 com 2) e o pico de memória 3,9$\times$ menor (33~MB). A perda
+de acurácia foi de 1,12\pp, quase toda herdada da poda (1,01\pp): a quantização adicionou só 0,11\pp.
+Por classe (Fig.~\ref{fig:classe}), a PTQ acompanha o baseline em todas as classes. O modelo
+combinado perde de forma bem distribuída, de 0,2 a 2,2\pp, e a classe mais difícil continua sendo
+\emph{camisa}, confundida principalmente com camiseta (93 erros do baseline), casaco (57) e pulôver (35).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\linewidth]{fig08_por_classe}
+  \caption{Acurácia por classe: baseline, PTQ INT8 e combinado.}
+  \label{fig:classe}
+\end{figure}
+
+\subsection{Demonstração}
+O script \texttt{demo.py} carrega o modelo original e o combinado, classifica imagens aleatórias do
+teste lado a lado e mede, na hora, tamanho, latência, throughput e acurácia no teste completo. A
+Fig.~\ref{fig:demo} mostra a saída usada no vídeo.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{demo}
+  \caption{Demonstração: oito imagens do teste (semente 2026) classificadas pelo modelo original
+  (``orig'') e pelo otimizado ``Poda E 50\% + PTQ'' (``otim''). Nesta execução, o terminal mostrou
+  693~KB $\rightarrow$ 74~KB, 1,13~ms $\rightarrow$ 0,67~ms e 93,79\% $\rightarrow$ 92,67\%.}
+  \label{fig:demo}
+\end{figure}

@@ -1,0 +1,8 @@
+{
+  "nome": "poda_e50_ptq_int8",
+  "descricao": "Poda estruturada 50% + PTQ INT8",
+  "tecnica": "Combinado",
+  "macs": 5235882,
+  "params": 44226,
+  "tempo_otimizacao_s": 1.4549241065979004
+}

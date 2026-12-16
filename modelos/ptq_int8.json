@@ -1,0 +1,8 @@
+{
+  "nome": "ptq_int8",
+  "descricao": "PTQ estática INT8",
+  "tecnica": "Quantização",
+  "macs": 20506954,
+  "params": 174970,
+  "tempo_otimizacao_s": 1.8728158473968506
+}

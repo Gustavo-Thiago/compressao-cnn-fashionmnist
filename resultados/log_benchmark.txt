@@ -1,0 +1,85 @@
+(1/72) [1t rep1] poda_e70_fp32          lat=0.275 ms  thr=6790 img/s
+(2/72) [2t rep0] poda_e50_ptq_int8      lat=0.756 ms  thr=28162 img/s
+(3/72) [1t rep0] qat_int8               lat=0.714 ms  thr=12817 img/s
+(4/72) [2t rep1] poda_ne70_fp32         lat=1.170 ms  thr=3205 img/s
+(5/72) [2t rep2] poda_e50_ptq_int8      lat=0.769 ms  thr=34042 img/s
+(6/72) [2t rep1] poda_e50_fp32          lat=0.560 ms  thr=9544 img/s
+(7/72) [1t rep2] poda_e70_fp32          lat=0.276 ms  thr=7049 img/s
+(8/72) [2t rep0] poda_ne70_fp32         lat=1.073 ms  thr=3189 img/s
+(9/72) [1t rep2] quant_dinamica_int8    lat=1.092 ms  thr=1759 img/s
+(10/72) [1t rep1] quant_dinamica_int8    lat=1.105 ms  thr=1856 img/s
+(11/72) [2t rep2] ptq_int8               lat=0.784 ms  thr=23788 img/s
+(12/72) [2t rep2] quant_dinamica_int8    lat=1.014 ms  thr=3325 img/s
+(13/72) [2t rep1] poda_e30_fp32          lat=0.728 ms  thr=4532 img/s
+(14/72) [2t rep1] poda_ne50_fp32         lat=1.243 ms  thr=3511 img/s
+(15/72) [2t rep0] controle_ft_fp32       lat=1.040 ms  thr=3496 img/s
+(16/72) [2t rep0] ptq_int8               lat=0.765 ms  thr=24348 img/s
+(17/72) [1t rep0] ptq_int8               lat=0.711 ms  thr=11121 img/s
+(18/72) [2t rep0] poda_e30_fp32          lat=0.727 ms  thr=4603 img/s
+(19/72) [1t rep0] poda_ne50_fp32         lat=1.162 ms  thr=1972 img/s
+(20/72) [1t rep1] qat_int8               lat=0.730 ms  thr=11741 img/s
+(21/72) [1t rep0] baseline_fp32          lat=1.142 ms  thr=1911 img/s
+(22/72) [1t rep0] poda_e70_fp32          lat=0.277 ms  thr=7352 img/s
+(23/72) [1t rep1] poda_ne90_fp32         lat=1.068 ms  thr=1926 img/s
+(24/72) [1t rep2] poda_ne70_fp32         lat=1.119 ms  thr=1897 img/s
+(25/72) [2t rep2] baseline_fp32          lat=1.056 ms  thr=3447 img/s
+(26/72) [2t rep0] quant_dinamica_int8    lat=1.050 ms  thr=3584 img/s
+(27/72) [1t rep2] ptq_int8               lat=0.746 ms  thr=11902 img/s
+(28/72) [1t rep1] poda_ne50_fp32         lat=1.167 ms  thr=1896 img/s
+(29/72) [2t rep2] poda_e30_fp32          lat=0.687 ms  thr=4770 img/s
+(30/72) [1t rep0] poda_ne70_fp32         lat=1.162 ms  thr=1966 img/s
+(31/72) [2t rep1] poda_e50_ptq_int8      lat=0.737 ms  thr=34161 img/s
+(32/72) [1t rep0] controle_ft_fp32       lat=1.125 ms  thr=1945 img/s
+(33/72) [2t rep0] poda_ne50_fp32         lat=0.999 ms  thr=3659 img/s
+(34/72) [2t rep2] qat_int8               lat=0.812 ms  thr=23688 img/s
+(35/72) [1t rep0] poda_ne90_fp32         lat=1.112 ms  thr=1829 img/s
+(36/72) [1t rep1] poda_e50_fp32          lat=0.491 ms  thr=4731 img/s
+(37/72) [2t rep2] poda_ne50_fp32         lat=1.024 ms  thr=3722 img/s
+(38/72) [2t rep0] poda_e70_fp32          lat=0.382 ms  thr=13855 img/s
+(39/72) [2t rep0] poda_e50_fp32          lat=0.523 ms  thr=8491 img/s
+(40/72) [1t rep2] qat_int8               lat=0.718 ms  thr=12910 img/s
+(41/72) [2t rep2] poda_ne70_fp32         lat=1.030 ms  thr=3572 img/s
+(42/72) [2t rep2] poda_ne90_fp32         lat=0.994 ms  thr=3444 img/s
+(43/72) [2t rep2] poda_e50_fp32          lat=0.576 ms  thr=8563 img/s
+(44/72) [1t rep2] poda_ne90_fp32         lat=1.010 ms  thr=1845 img/s
+(45/72) [1t rep2] poda_e50_fp32          lat=0.481 ms  thr=4575 img/s
+(46/72) [2t rep1] poda_e70_fp32          lat=0.385 ms  thr=11999 img/s
+(47/72) [1t rep2] poda_ne50_fp32         lat=1.119 ms  thr=1968 img/s
+(48/72) [1t rep2] poda_e30_fp32          lat=0.715 ms  thr=2670 img/s
+(49/72) [1t rep1] poda_e30_fp32          lat=0.725 ms  thr=2770 img/s
+(50/72) [2t rep2] poda_e70_fp32          lat=0.380 ms  thr=12377 img/s
+(51/72) [1t rep1] poda_ne70_fp32         lat=1.051 ms  thr=1867 img/s
+(52/72) [2t rep1] controle_ft_fp32       lat=1.072 ms  thr=3513 img/s
+(53/72) [1t rep2] poda_e50_ptq_int8      lat=0.787 ms  thr=18111 img/s
+(54/72) [2t rep1] baseline_fp32          lat=1.051 ms  thr=3649 img/s
+(55/72) [2t rep1] poda_ne90_fp32         lat=1.048 ms  thr=3475 img/s
+(56/72) [2t rep2] controle_ft_fp32       lat=1.069 ms  thr=3704 img/s
+(57/72) [1t rep0] poda_e50_ptq_int8      lat=0.653 ms  thr=18878 img/s
+(58/72) [1t rep0] poda_e50_fp32          lat=0.486 ms  thr=4475 img/s
+(59/72) [1t rep0] quant_dinamica_int8    lat=1.124 ms  thr=1873 img/s
+(60/72) [1t rep1] ptq_int8               lat=0.755 ms  thr=11953 img/s
+(61/72) [2t rep1] quant_dinamica_int8    lat=1.067 ms  thr=3205 img/s
+(62/72) [2t rep1] ptq_int8               lat=0.812 ms  thr=19190 img/s
+(63/72) [1t rep2] baseline_fp32          lat=1.183 ms  thr=1771 img/s
+(64/72) [1t rep1] baseline_fp32          lat=1.111 ms  thr=1866 img/s
+(65/72) [2t rep0] baseline_fp32          lat=0.977 ms  thr=3498 img/s
+(66/72) [2t rep0] poda_ne90_fp32         lat=0.950 ms  thr=3634 img/s
+(67/72) [1t rep2] controle_ft_fp32       lat=1.114 ms  thr=1912 img/s
+(68/72) [1t rep0] poda_e30_fp32          lat=0.719 ms  thr=2663 img/s
+(69/72) [2t rep1] qat_int8               lat=0.729 ms  thr=20873 img/s
+(70/72) [2t rep0] qat_int8               lat=1.001 ms  thr=21601 img/s
+(71/72) [1t rep1] poda_e50_ptq_int8      lat=0.666 ms  thr=19149 img/s
+(72/72) [1t rep1] controle_ft_fp32       lat=1.071 ms  thr=2012 img/s
+                   nome  acuracia  delta_acc_pp     mcnemar_p  tamanho_mb  compressao_x  lat_mediana_ms  speedup_lat_x  throughput_img_s  speedup_thr_x
+0         baseline_fp32    0.9379          0.00  1.000000e+00    0.677138      1.000000        1.142165       1.000000       1865.543104       1.000000
+1      controle_ft_fp32    0.9398          0.19  1.400554e-01    0.677250      0.999835        1.114287       1.025019       1945.203772       1.042701
+2        poda_ne50_fp32    0.9389          0.10  4.034697e-01    0.677176      0.999945        1.161640       0.983235       1968.254643       1.055057
+3        poda_ne70_fp32    0.9367         -0.12  3.309358e-01    0.677176      0.999945        1.119027       1.020677       1897.437261       1.017096
+4        poda_ne90_fp32    0.9276         -1.03  1.047417e-08    0.677176      0.999945        1.067786       1.069657       1845.169855       0.989079
+5         poda_e30_fp32    0.9347         -0.32  3.809563e-02    0.326615      2.073198        0.718659       1.589300       2669.898169       1.431164
+6         poda_e50_fp32    0.9278         -1.01  2.259417e-08    0.179215      3.778348        0.486033       2.349974       4575.200209       2.452476
+7         poda_e70_fp32    0.9130         -2.49  1.360332e-27    0.068376      9.903218        0.276383       4.132544       7048.921053       3.778482
+8   quant_dinamica_int8    0.9384          0.05  3.017578e-01    0.676417      1.001066        1.105328       1.033327       1855.825298       0.994791
+9              ptq_int8    0.9382          0.03  7.659918e-01    0.201066      3.367741        0.746492       1.530043      11902.269542       6.380056
+10             qat_int8    0.9384          0.05  7.093227e-01    0.201066      3.367741        0.717519       1.591825      12817.387086       6.870593
+11    poda_e50_ptq_int8    0.9267         -1.12  9.878963e-10    0.072339      9.360619        0.666018       1.714915      18878.332507      10.119483

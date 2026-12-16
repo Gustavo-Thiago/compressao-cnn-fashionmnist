@@ -1,0 +1,17 @@
+Parâmetros: 174,970
+[baseline] época 1/15 loss=0.8409 acc_treino=0.6967 acc_val=0.7552 (84s)
+[baseline] época 2/15 loss=0.3806 acc_treino=0.8610 acc_val=0.8346 (84s)
+[baseline] época 3/15 loss=0.3168 acc_treino=0.8847 acc_val=0.8800 (82s)
+[baseline] época 4/15 loss=0.2922 acc_treino=0.8936 acc_val=0.7184 (88s)
+[baseline] época 5/15 loss=0.2722 acc_treino=0.9025 acc_val=0.9002 (86s)
+[baseline] época 6/15 loss=0.2592 acc_treino=0.9072 acc_val=0.8776 (86s)
+[baseline] época 7/15 loss=0.2447 acc_treino=0.9109 acc_val=0.8938 (81s)
+[baseline] época 8/15 loss=0.2337 acc_treino=0.9152 acc_val=0.8696 (79s)
+[baseline] época 9/15 loss=0.2194 acc_treino=0.9218 acc_val=0.9176 (77s)
+[baseline] época 10/15 loss=0.2079 acc_treino=0.9258 acc_val=0.9022 (71s)
+[baseline] época 11/15 loss=0.1925 acc_treino=0.9294 acc_val=0.9318 (70s)
+[baseline] época 12/15 loss=0.1767 acc_treino=0.9363 acc_val=0.9340 (73s)
+[baseline] época 13/15 loss=0.1621 acc_treino=0.9425 acc_val=0.9372 (76s)
+[baseline] época 14/15 loss=0.1502 acc_treino=0.9470 acc_val=0.9418 (74s)
+[baseline] época 15/15 loss=0.1443 acc_treino=0.9495 acc_val=0.9420 (72s)
+Acurácia validação: 0.9420

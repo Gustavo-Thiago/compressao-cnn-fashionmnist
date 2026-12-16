@@ -1,0 +1,33 @@
+Baseline: acc_val=0.9420 acc_teste=0.9379 MACs=20.51M params=174,970
+  -> exportado modelos/baseline_fp32.ts
+  -> exportado modelos/controle_ft_fp32.ts
+  varredura poda s=0.00 acc_teste=0.9379
+  varredura poda s=0.30 acc_teste=0.9376
+  varredura poda s=0.50 acc_teste=0.9288
+  varredura poda s=0.60 acc_teste=0.8992
+  varredura poda s=0.70 acc_teste=0.8066
+  varredura poda s=0.80 acc_teste=0.4105
+  varredura poda s=0.85 acc_teste=0.2368
+  varredura poda s=0.90 acc_teste=0.1487
+  varredura poda s=0.95 acc_teste=0.1000
+  poda_ne50_fp32: esparsidade real=0.500
+  -> exportado modelos/poda_ne50_fp32.ts
+  poda_ne70_fp32: esparsidade real=0.700
+  -> exportado modelos/poda_ne70_fp32.ts
+  poda_ne90_fp32: esparsidade real=0.900
+  -> exportado modelos/poda_ne90_fp32.ts
+  -> exportado modelos/poda_e30_fp32.ts
+  -> exportado modelos/poda_e50_fp32.ts
+  -> exportado modelos/poda_e70_fp32.ts
+  -> exportado modelos/quant_dinamica_int8.ts
+  PTQ calib=32: acc_teste=0.9375
+  PTQ calib=256: acc_teste=0.9380
+  PTQ calib=2048: acc_teste=0.9382
+  -> exportado modelos/ptq_int8.ts
+  -> exportado modelos/qat_int8.ts
+  -> exportado modelos/poda_e50_ptq_int8.ts
+  pesos 8 bits: acc_teste=0.9382
+  pesos 6 bits: acc_teste=0.9377
+  pesos 4 bits: acc_teste=0.9239
+  pesos 3 bits: acc_teste=0.9092
+  pesos 2 bits: acc_teste=0.0998

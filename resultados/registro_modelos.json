@@ -1,0 +1,116 @@
+{
+  "baseline_fp32": {
+    "nome": "baseline_fp32",
+    "descricao": "Original FP32",
+    "tecnica": "Baseline",
+    "macs": 20506954,
+    "params": 174970,
+    "params_nao_nulos": 174970,
+    "esparsidade": 0.0
+  },
+  "controle_ft_fp32": {
+    "nome": "controle_ft_fp32",
+    "descricao": "Baseline + 5 ép. FT (controle)",
+    "tecnica": "Controle",
+    "macs": 20506954,
+    "params": 174970,
+    "params_nao_nulos": 174970,
+    "esparsidade": 0.0,
+    "tempo_otimizacao_s": 376.43727254867554
+  },
+  "poda_ne50_fp32": {
+    "nome": "poda_ne50_fp32",
+    "descricao": "Poda não estruturada 50% + FT",
+    "tecnica": "Poda não estruturada",
+    "macs": 20506954,
+    "params": 174970,
+    "params_nao_nulos": 88050,
+    "esparsidade": 0.5,
+    "tempo_otimizacao_s": 231.56983423233032
+  },
+  "poda_ne70_fp32": {
+    "nome": "poda_ne70_fp32",
+    "descricao": "Poda não estruturada 70% + FT",
+    "tecnica": "Poda não estruturada",
+    "macs": 20506954,
+    "params": 174970,
+    "params_nao_nulos": 53282,
+    "esparsidade": 0.7,
+    "tempo_otimizacao_s": 216.87823104858398
+  },
+  "poda_ne90_fp32": {
+    "nome": "poda_ne90_fp32",
+    "descricao": "Poda não estruturada 90% + FT",
+    "tecnica": "Poda não estruturada",
+    "macs": 20506954,
+    "params": 174970,
+    "params_nao_nulos": 18514,
+    "esparsidade": 0.9,
+    "tempo_otimizacao_s": 227.68932700157166
+  },
+  "poda_e30_fp32": {
+    "nome": "poda_e30_fp32",
+    "descricao": "Poda estruturada 30% canais + FT",
+    "tecnica": "Poda estruturada",
+    "macs": 9786534,
+    "params": 83115,
+    "params_nao_nulos": 83115,
+    "esparsidade": 0.0,
+    "acc_teste_sem_ft": 0.1597,
+    "tempo_otimizacao_s": 309.29583716392517
+  },
+  "poda_e50_fp32": {
+    "nome": "poda_e50_fp32",
+    "descricao": "Poda estruturada 50% canais + FT",
+    "tecnica": "Poda estruturada",
+    "macs": 5235882,
+    "params": 44226,
+    "params_nao_nulos": 44226,
+    "esparsidade": 0.0,
+    "acc_teste_sem_ft": 0.1006,
+    "tempo_otimizacao_s": 182.67334651947021
+  },
+  "poda_e70_fp32": {
+    "nome": "poda_e70_fp32",
+    "descricao": "Poda estruturada 70% canais + FT",
+    "tecnica": "Poda estruturada",
+    "macs": 1626314,
+    "params": 15136,
+    "params_nao_nulos": 15136,
+    "esparsidade": 0.0,
+    "acc_teste_sem_ft": 0.1,
+    "tempo_otimizacao_s": 144.46044301986694
+  },
+  "quant_dinamica_int8": {
+    "nome": "quant_dinamica_int8",
+    "descricao": "Quantização dinâmica INT8 (Linear)",
+    "tecnica": "Quantização",
+    "macs": 20506954,
+    "params": 174970,
+    "tempo_otimizacao_s": 0.010129451751708984
+  },
+  "ptq_int8": {
+    "nome": "ptq_int8",
+    "descricao": "PTQ estática INT8",
+    "tecnica": "Quantização",
+    "macs": 20506954,
+    "params": 174970,
+    "tempo_otimizacao_s": 1.8728158473968506
+  },
+  "qat_int8": {
+    "nome": "qat_int8",
+    "descricao": "QAT INT8 (3 ép.)",
+    "tecnica": "Quantização",
+    "macs": 20506954,
+    "params": 174970,
+    "tempo_otimizacao_s": 414.83006525039673
+  },
+  "poda_e50_ptq_int8": {
+    "nome": "poda_e50_ptq_int8",
+    "descricao": "Poda estruturada 50% + PTQ INT8",
+    "tecnica": "Combinado",
+    "macs": 5235882,
+    "params": 44226,
+    "tempo_otimizacao_s": 1.4549241065979004
+  }
+}

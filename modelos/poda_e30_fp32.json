@@ -1,0 +1,11 @@
+{
+  "nome": "poda_e30_fp32",
+  "descricao": "Poda estruturada 30% canais + FT",
+  "tecnica": "Poda estruturada",
+  "macs": 9786534,
+  "params": 83115,
+  "params_nao_nulos": 83115,
+  "esparsidade": 0.0,
+  "acc_teste_sem_ft": 0.1597,
+  "tempo_otimizacao_s": 309.29583716392517
+}

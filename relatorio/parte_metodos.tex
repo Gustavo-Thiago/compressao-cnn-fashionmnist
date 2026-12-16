@@ -1,0 +1,100 @@
+\subsection{Arquitetura da solução e pipeline}
+A Fig.~\ref{fig:pipeline} mostra o pipeline, que segue a sequência pedida no tema:
+\emph{modelo original $\rightarrow$ otimização $\rightarrow$ benchmark $\rightarrow$
+comparação}. Cada etapa é um script independente do repositório (\texttt{train\_baseline.py},
+\texttt{compress.py}, \texttt{benchmark.py}, \texttt{make\_figures.py}), e todas as
+configurações partem do \emph{mesmo} baseline treinado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig02_pipeline}
+  \caption{Pipeline experimental. Todos os modelos são exportados no mesmo formato
+  (TorchScript congelado) e medidos um a um em um processo novo.}
+  \label{fig:pipeline}
+\end{figure}
+
+\subsection{Configurações avaliadas}
+A Tabela~\ref{tab:configs} lista as 12 configurações: o baseline, um controle e dez variantes
+otimizadas. O tema pede no mínimo três.
+
+\begin{table}[H]
+\centering\small
+\caption{Configurações e parâmetros. FT = ajuste fino (SGD + cosseno, mesmo aumento de dados
+do baseline); LR = taxa de aprendizado inicial.}
+\label{tab:configs}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Grupo & Configuração & Parâmetros principais \\
+\midrule
+Referência & Baseline FP32 & 15 épocas, LR 0,1 \\
+ & Controle (+FT) & baseline + 5 épocas de FT, LR 0,02, \emph{sem} poda: isola o efeito do treino extra \\
+\addlinespace
+Poda não estruturada & NE 50\%, 70\%, 90\% & magnitude L1 \emph{global} em todas as Conv e Linear; máscara mantida durante 3 épocas de FT (LR 0,01); depois a poda é tornada permanente \\
+\addlinespace
+Poda estruturada & E 30\%, 50\%, 70\% & fração de canais removida por camada (exceto a saída); importância = norma L2 do grupo acoplado (DepGraph); 5 épocas de FT (LR 0,02) \\
+\addlinespace
+Quantização & Dinâmica INT8 & \texttt{quantize\_dynamic} nas camadas Linear (pesos INT8) \\
+ & PTQ INT8 & FX \emph{graph mode}, backend x86; pesos INT8 simétricos por canal, ativações UINT8 por tensor (observador de histograma); fusão Conv+BN+ReLU; calibração com 2\,048 imagens de treino \\
+ & QAT INT8 & mesma configuração com \emph{fake-quant}; 3 épocas de FT (LR 0,005) e conversão \\
+\addlinespace
+Combinado & E 50\% + PTQ INT8 & modelo podado E 50\% (já ajustado) quantizado com a PTQ acima \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Duas varreduras baratas, sem ajuste fino, completam a análise de sensibilidade: (i) acurácia
+em função da esparsidade da poda não estruturada (0\% a 95\%); (ii) acurácia em função do
+número de bits dos pesos (8, 6, 4, 3 e 2~bits, com quantização simulada simétrica por canal
+e ativações em FP32), para ver o que acontece abaixo de INT8, como em INT4. Também variamos
+o tamanho do conjunto de calibração da PTQ (32, 256 e 2\,048 imagens).
+
+\subsection{Protocolo de medição e métricas}
+Para que a comparação fosse justa, todos os modelos foram (i) exportados como TorchScript
+congelado (\texttt{torch.jit.trace} + \texttt{torch.jit.freeze}, que também incorpora a
+BatchNorm nas convoluções do modelo FP32) e (ii) medidos \textbf{cada um em um processo Python
+novo}, na mesma máquina e com o mesmo número de threads. Assim, a memória e os caches de um
+modelo não interferem nos do próximo. A máquina não executava nenhum outro processo durante
+as medições. As métricas foram:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Desempenho preditivo:} acurácia e F1-macro nas 10\,000 imagens de teste, com
+        intervalo de confiança de 95\% por \emph{bootstrap} (2\,000 reamostragens).
+  \item \textbf{Significância:} teste de McNemar exato (binomial) entre cada modelo e o
+        baseline. O teste usa só as imagens em que os dois discordam ($b_{01}$: o baseline
+        acerta e o modelo erra; $b_{10}$: o contrário), o que o torna adequado para dois
+        classificadores avaliados no \emph{mesmo} conjunto de teste.
+  \item \textbf{Tamanho:} bytes do arquivo de implantação (\texttt{.ts}) e do arquivo
+        comprimido com gzip (nível 9). O segundo revela o ganho latente da esparsidade.
+  \item \textbf{Custo teórico:} parâmetros, parâmetros não nulos e MACs por imagem (contados
+        com Torch-Pruning).
+  \item \textbf{Latência:} lote de 1 imagem, 50 inferências de aquecimento e 5 rodadas de
+        300 inferências; relatamos mediana e percentil 95 (p95), em ms.
+  \item \textbf{Throughput:} lotes de 256 imagens, 5 rodadas de 10 lotes; média e desvio, em
+        imagens/s.
+  \item \textbf{Memória:} aumento da memória residente (RSS) ao carregar o modelo e pico de RSS
+        durante a inferência com lote de 256, em relação ao processo antes do carregamento.
+\end{itemize}
+As medições principais usam \textbf{1 thread}, o cenário de um dispositivo de borda de um
+núcleo. Também repetimos latência e throughput com 2 threads.
+
+\subsection{Infraestrutura e implementação}
+Os experimentos rodaram em uma máquina virtual na nuvem, sem GPU: Intel Xeon (Sapphire
+Rapids) a 2,1~GHz, 2~vCPUs, suporte a AVX-512, AVX-512 VNNI e AMX, 8~GB de RAM, Linux e Python
+3.13. Usamos PyTorch 2.6.0 \cite{paszke2019} (CPU; motor de quantização \texttt{x86}, que combina FBGEMM e
+oneDNN), Torch-Pruning 1.6.0 \cite{fang2023}, NumPy, SciPy, scikit-learn e Matplotlib. As
+sementes aleatórias são fixas (42). O código está organizado em módulos curtos, e o arquivo
+\texttt{run\_all.sh} reproduz tudo. O trecho abaixo mostra o núcleo da PTQ e da poda
+estruturada:
+
+\begin{lstlisting}[language=Python]
+# PTQ estatica INT8 (FX graph mode)
+qmap = get_default_qconfig_mapping("x86")    # pesos INT8 por canal, ativacoes UINT8
+preparado = prepare_fx(modelo.eval(), qmap, exemplo)   # funde Conv+BN+ReLU, insere observadores
+calibrar(preparado, X_treino, n=2048)       # registra as faixas das ativacoes
+modelo_int8 = convert_fx(preparado)          # calcula scale/zero-point e gera kernels INT8
+
+# Poda estruturada com grafo de dependencias (trata os atalhos residuais)
+imp = tp.importance.GroupMagnitudeImportance(p=2)
+pruner = tp.pruner.MagnitudePruner(modelo, exemplo, importance=imp,
+                                   pruning_ratio=0.5, ignored_layers=[modelo.fc])
+pruner.step()                                 # remove os canais fisicamente
+\end{lstlisting}

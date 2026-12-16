@@ -1,0 +1,8 @@
+{
+  "nome": "quant_dinamica_int8",
+  "descricao": "Quantização dinâmica INT8 (Linear)",
+  "tecnica": "Quantização",
+  "macs": 20506954,
+  "params": 174970,
+  "tempo_otimizacao_s": 0.010129451751708984
+}

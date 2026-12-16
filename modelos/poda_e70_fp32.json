@@ -1,0 +1,11 @@
+{
+  "nome": "poda_e70_fp32",
+  "descricao": "Poda estruturada 70% canais + FT",
+  "tecnica": "Poda estruturada",
+  "macs": 1626314,
+  "params": 15136,
+  "params_nao_nulos": 15136,
+  "esparsidade": 0.0,
+  "acc_teste_sem_ft": 0.1,
+  "tempo_otimizacao_s": 144.46044301986694
+}

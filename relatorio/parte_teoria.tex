@@ -1,0 +1,183 @@
+% ============================================================================
+\section{Introdução e objetivos}\label{sec:intro}
+
+Redes neurais profundas costumam ser treinadas em GPUs, mas boa parte delas é usada em
+dispositivos bem mais modestos: celulares, microcontroladores, sistemas embarcados e
+servidores de CPU. Nesses ambientes, quatro recursos são escassos ao mesmo tempo: a
+\textbf{memória} para guardar o modelo, o \textbf{tempo de resposta} de cada predição
+(latência), a \textbf{vazão} de predições por segundo (throughput) e a \textbf{energia}.
+Um exemplo próximo da disciplina é o sistema CAD para detecção de melanoma em FPGA
+apresentado na Unidade~II \cite{barros2023}, em que uma rede precisou caber em hardware
+reconfigurável e responder em tempo real.
+
+Duas técnicas vistas na Unidade~III atacam esse problema sem trocar a arquitetura da rede
+\cite{fernandes2026}: a \textbf{poda} (\emph{pruning}), que remove conexões, neurônios ou
+canais pouco relevantes, e a \textbf{quantização}, que reduz a precisão numérica de pesos e
+ativações (por exemplo, de FP32 para INT8). As duas prometem modelos menores e mais
+rápidos, ``com possível pequena perda de acurácia''. Este trabalho mede, com experimentos
+controlados, \emph{quanto} se ganha e \emph{quanto} se perde em cada caso.
+
+\paragraph{Problema.} Dado um modelo de aprendizado profundo já treinado, que técnicas de
+compressão reduzem de fato o custo de inferência em CPU, e a que preço em desempenho
+preditivo, quando todas são comparadas sob as mesmas condições?
+
+\paragraph{Objetivo geral.} Investigar estratégias de redução do custo computacional de uma
+rede neural convolucional residual sem comprometer excessivamente a acurácia, analisando os
+compromissos entre eficiência e desempenho.
+
+\paragraph{Objetivos específicos.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item Treinar um modelo original (\emph{baseline}) FP32 em uma base pública e usá-lo como
+        referência.
+  \item Aplicar poda não estruturada (50\%, 70\% e 90\% dos pesos) e poda estruturada (30\%,
+        50\% e 70\% dos canais), com ajuste fino.
+  \item Aplicar quantização INT8 em três variantes: dinâmica, estática pós-treino (PTQ) e
+        treino ciente de quantização (QAT).
+  \item Combinar poda estruturada e quantização.
+  \item Medir acurácia, F1, tamanho, custo (MACs), latência, throughput e memória de todas as
+        configurações nas mesmas condições, com testes estatísticos.
+  \item Discutir quando cada técnica compensa e quais são as limitações do estudo.
+\end{enumerate}
+
+\paragraph{Hipóteses.} (H1) A poda não estruturada reduz o número de pesos não nulos, mas
+\emph{não} acelera a inferência em kernels densos de CPU. (H2) A poda estruturada reduz
+latência de verdade, porque gera uma rede fisicamente menor. (H3) A quantização INT8 reduz o
+tamanho em cerca de 4$\times$ e acelera a inferência, com perda de acurácia inferior a
+1~ponto percentual (p.p.). (H4) Poda estruturada e quantização se somam.
+
+% ============================================================================
+\section{Fundamentação teórica}\label{sec:teoria}
+
+\subsection{Redes convolucionais residuais e o custo de inferência}
+Uma CNN extrai características com filtros que percorrem a imagem, aproveitando
+conectividade local e compartilhamento de pesos. A ResNet \cite{he2016,fernandes2026b} acrescenta
+\emph{conexões residuais}: cada bloco aprende uma correção $F(x)$ e soma a entrada,
+$y=\mathrm{ReLU}(F(x)+x)$. Isso mantém um caminho direto para o gradiente e permite treinar
+redes profundas de forma estável.
+
+O custo de uma camada convolucional com $C_{in}$ canais de entrada, $C_{out}$ de saída,
+kernel $k\times k$ e saída $H\times W$ é de
+\begin{equation}
+  \text{MACs} = H\,W\,C_{out}\,C_{in}\,k^2
+  \label{eq:macs}
+\end{equation}
+multiplicações-acumulações. O número de parâmetros é $C_{out}C_{in}k^2$. A Eq.~\eqref{eq:macs}
+mostra por que reduzir canais é tão eficaz: o custo cai com o \emph{produto} de $C_{in}$ e
+$C_{out}$. Ainda assim, menos MACs nem sempre significam menos tempo. A latência real também
+depende do acesso à memória, da sobrecarga de chamada de cada operador e de o hardware
+conseguir ou não explorar a estrutura do modelo. Por isso este trabalho mede o tempo
+diretamente, em vez de inferir a velocidade pelos MACs.
+
+\subsection{Poda (\emph{pruning})}
+A poda segue o fluxo \emph{treinar o modelo denso $\rightarrow$ medir a importância
+$\rightarrow$ podar $\rightarrow$ ajustar $\rightarrow$ implantar} \cite{fernandes2026,han2015}.
+O critério de importância mais usado é a \textbf{magnitude}: pesos próximos de zero contribuem
+pouco para a saída. Há duas famílias:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Poda não estruturada:} zera pesos individuais. Na versão \emph{global}, um
+        único limiar $\tau$ é aplicado a todas as camadas, e cada camada recebe a esparsidade
+        que sua distribuição de pesos determina. O tensor continua com o mesmo formato, só que
+        cheio de zeros. Sem formato esparso ou hardware dedicado, o ganho aparece apenas na
+        compressão do arquivo \cite{han2015,blalock2020}.
+  \item \textbf{Poda estruturada:} remove filtros e canais inteiros, gerando uma rede menor e
+        densa que roda mais rápido em qualquer hardware \cite{li2017}. Em redes residuais, os
+        canais somados em $F(x)+x$ estão \emph{acoplados} e precisam ser removidos juntos.
+        A biblioteca Torch-Pruning resolve isso com um grafo de dependências (DepGraph)
+        \cite{fang2023}, e a importância de cada grupo acoplado é a norma L2 dos seus pesos.
+\end{itemize}
+Depois da poda, um \textbf{ajuste fino} (\emph{fine-tuning}) de poucas épocas recupera a
+acurácia perdida. A hipótese do bilhete de loteria \cite{frankle2019} ajuda a explicar isso: redes
+densas contêm sub-redes esparsas que, treinadas, alcançam desempenho parecido. Como o ajuste fino é treino extra, comparações justas precisam de um
+\emph{controle}: o mesmo ajuste fino aplicado ao modelo sem poda \cite{blalock2020}.
+
+\subsection{Quantização}
+A quantização afim mapeia um valor real $x$ para um inteiro $q$ de $b$ bits com dois
+parâmetros, a escala $s$ e o ponto zero $z$ \cite{jacob2018,fernandes2026}:
+\begin{equation}
+  q = \mathrm{clamp}\!\left(\mathrm{round}\!\left(\tfrac{x}{s}\right)+z,\;q_{min},\,q_{max}\right),
+  \qquad \hat{x} = s\,(q - z).
+  \label{eq:quant}
+\end{equation}
+O erro $x-\hat{x}$ é o ruído de arredondamento, de no máximo $s/2$ dentro da faixa. Com INT8,
+cada valor ocupa 1~byte em vez de 4, e as multiplicações usam instruções inteiras vetoriais
+(como AVX-512 VNNI em CPUs Intel), mais baratas que as de ponto flutuante. A escala pode ser
+única por tensor ou uma por canal de saída. A segunda é mais precisa para pesos de
+convolução \cite{krishnamoorthi2018,nagel2021}. As variantes avaliadas são:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Dinâmica:} só os pesos são quantizados com antecedência; as ativações são
+        quantizadas em tempo de execução. É adequada a camadas lineares e LSTMs. No PyTorch,
+        não se aplica a convoluções.
+  \item \textbf{Estática pós-treino (PTQ):} pesos \emph{e} ativações em INT8. As faixas das
+        ativações vêm de uma \textbf{calibração}: algumas centenas ou milhares de amostras
+        passam pela rede enquanto observadores registram os valores. Antes disso, Conv, BN e
+        ReLU são \emph{fundidas} em um único operador.
+  \item \textbf{Treino ciente de quantização (QAT):} insere ``quantização falsa''
+        (\emph{fake-quant}) no grafo durante o ajuste fino. A propagação direta já sofre o
+        arredondamento da Eq.~\eqref{eq:quant}, e o gradiente passa pelo arredondamento com o
+        estimador \emph{straight-through}. A rede aprende a ser robusta ao erro de quantização.
+\end{itemize}
+
+\subsection{Trabalhos relacionados}
+Han et~al.~\cite{han2015} combinaram poda, quantização e codificação de Huffman (\emph{Deep
+Compression}) e reduziram redes como a VGG-16 em até 49$\times$. Li et~al.~\cite{li2017}
+mostraram que podar filtros inteiros dá acelerações reais sem bibliotecas esparsas. Jacob
+et~al.~\cite{jacob2018} definiram o esquema de quantização inteira usado no TensorFlow Lite
+e no PyTorch. Blalock et~al.~\cite{blalock2020} alertaram que muitos trabalhos de poda
+comparam métodos de forma injusta: com orçamentos de ajuste fino diferentes, sem controles,
+ou relatando só parâmetros e FLOPs em vez de tempo real. Este trabalho segue essas
+recomendações: mesmo protocolo para todos, um controle de ajuste fino, e medição direta de
+latência e memória.
+
+% ============================================================================
+\section{Materiais e métodos}\label{sec:metodos}
+
+\subsection{Base de dados e pré-processamento}
+Usamos o \textbf{Fashion-MNIST} \cite{xiao2017}, base pública da Zalando Research (licença
+MIT) com 70\,000 imagens de 28$\times$28 pixels em tons de cinza de 10 classes de roupas e
+acessórios (Fig.~\ref{fig:amostras}). Ela é mais difícil que o MNIST (classes como
+\emph{camisa}, \emph{camiseta} e \emph{pulôver} se confundem) e é leve o bastante para
+treinar em CPU várias vezes. Os arquivos IDX oficiais são baixados do repositório da
+Zalando no GitHub.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig01_amostras}
+  \caption{Duas amostras de cada uma das 10 classes do Fashion-MNIST.}
+  \label{fig:amostras}
+\end{figure}
+
+\textbf{Divisão:} 55\,000 imagens de treino, 5\,000 de validação (separadas do conjunto de
+treino oficial com semente fixa) e 10\,000 de teste (o conjunto de teste oficial).
+\textbf{Toda decisão} (melhor época, tamanho de calibração) foi tomada na validação. O teste
+só entra na avaliação final. \textbf{Pré-processamento:} pixels escalados para $[0,1]$ e
+padronizados com a média (0,2860) e o desvio (0,3530) do treino. \textbf{Aumento de dados}
+(só no treino): recorte aleatório com \emph{padding} de 2~pixels e espelhamento horizontal
+com probabilidade 0,5.
+
+\subsection{Modelo original (baseline)}
+A Tabela~\ref{tab:arq} descreve a \textbf{ResNet compacta} implementada, uma versão reduzida
+da ResNet \cite{he2016} para imagens 28$\times$28. Ela tem 6 blocos residuais em três
+estágios e dobra os canais a cada redução de resolução. Todas as ativações são módulos
+\texttt{nn.ReLU}, o que permite a fusão Conv+BN+ReLU na quantização. O treino usou SGD com
+momento de Nesterov (0,9), taxa inicial de 0,1, uma época de aquecimento seguida de
+decaimento cosseno, \emph{weight decay} de $5\times10^{-4}$, lote de 128 e 15 épocas,
+guardando os pesos da época com maior acurácia de validação.
+
+\begin{table}[H]
+\centering\small
+\caption{Arquitetura da ResNet compacta (largura base $w=16$).}
+\label{tab:arq}
+\begin{tabular}{llccr}
+\toprule
+Etapa & Composição & Saída & Canais & Parâmetros \\
+\midrule
+Stem & Conv 3$\times$3 + BN + ReLU & 28$\times$28 & 16 & 176 \\
+Estágio 1 & 2 blocos residuais (2$\times$Conv 3$\times$3) & 28$\times$28 & 16 & 9\,344 \\
+Estágio 2 & 2 blocos (1º com stride 2 e atalho 1$\times$1) & 14$\times$14 & 32 & 33\,088 \\
+Estágio 3 & 2 blocos (1º com stride 2 e atalho 1$\times$1) & 7$\times$7 & 64 & 131\,712 \\
+Cabeça & Global Average Pooling + Linear & 1$\times$1 & 10 & 650 \\
+\midrule
+\multicolumn{3}{l}{\textbf{Total}} & & \textbf{174\,970} \\
+\bottomrule
+\end{tabular}
+\end{table}

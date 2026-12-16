@@ -1,0 +1,25 @@
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{5pt}
+\caption{Ganhos relativos ao baseline (1 thread) e medições com 2 threads. ``gzip'' = razão entre
+os arquivos comprimidos, que revela a esparsidade da poda não estruturada.}
+\label{tab:ganhos}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \multicolumn{5}{c}{Redução / aceleração (1 thread)} & \multicolumn{2}{c}{2 threads}\\
+\cmidrule(lr){2-6}\cmidrule(l){7-8}
+Configuração & Arquivo & gzip & MACs & Latência & Throughput & Lat. (ms) & Thr. (img/s)\\
+\midrule
+Baseline FP32 & 1,00$\times$ & 1,00$\times$ & 1,00$\times$ & 1,00$\times$ & 1,00$\times$ & 1,051 & 3.498 \\
+Poda NE 50\% & 1,00$\times$ & 1,68$\times$ & 1,00$\times$ & 0,98$\times$ & 1,06$\times$ & 1,024 & 3.659 \\
+Poda NE 70\% & 1,00$\times$ & 2,49$\times$ & 1,00$\times$ & 1,02$\times$ & 1,02$\times$ & 1,073 & 3.205 \\
+Poda NE 90\% & 1,00$\times$ & 5,34$\times$ & 1,00$\times$ & 1,07$\times$ & 0,99$\times$ & 0,994 & 3.475 \\
+Poda E 30\% & 2,07$\times$ & 2,09$\times$ & 2,10$\times$ & 1,59$\times$ & 1,43$\times$ & 0,727 & 4.603 \\
+Poda E 50\% & 3,78$\times$ & 3,87$\times$ & 3,92$\times$ & 2,35$\times$ & 2,45$\times$ & 0,560 & 8.563 \\
+Poda E 70\% & 9,90$\times$ & 10,70$\times$ & 12,61$\times$ & 4,13$\times$ & 3,78$\times$ & 0,382 & 12.377 \\
+Quant. dinâmica INT8 & 1,00$\times$ & 1,00$\times$ & 1,00$\times$ & 1,03$\times$ & 0,99$\times$ & 1,050 & 3.325 \\
+PTQ INT8 & 3,37$\times$ & 3,76$\times$ & 1,00$\times$ & 1,53$\times$ & 6,38$\times$ & 0,784 & 23.788 \\
+QAT INT8 & 3,37$\times$ & 3,76$\times$ & 1,00$\times$ & 1,59$\times$ & 6,87$\times$ & 0,812 & 21.601 \\
+\textbf{Poda E 50\% + PTQ} & 9,36$\times$ & 12,82$\times$ & 3,92$\times$ & 1,71$\times$ & 10,12$\times$ & 0,756 & 34.042 \\
+\bottomrule
+\end{tabular}
+\end{table}

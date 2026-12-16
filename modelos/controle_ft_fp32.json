@@ -1,0 +1,10 @@
+{
+  "nome": "controle_ft_fp32",
+  "descricao": "Baseline + 5 ép. FT (controle)",
+  "tecnica": "Controle",
+  "macs": 20506954,
+  "params": 174970,
+  "params_nao_nulos": 174970,
+  "esparsidade": 0.0,
+  "tempo_otimizacao_s": 376.43727254867554
+}

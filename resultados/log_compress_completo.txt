@@ -1,0 +1,65 @@
+Baseline: acc_val=0.9420 acc_teste=0.9379 MACs=20.51M params=174,970
+  -> exportado modelos/baseline_fp32.ts
+[controle FT] época 1/5 loss=0.1584 acc_treino=0.9438 acc_val=0.9202 (76s)
+[controle FT] época 2/5 loss=0.1788 acc_treino=0.9358 acc_val=0.9292 (73s)
+[controle FT] época 3/5 loss=0.1699 acc_treino=0.9392 acc_val=0.9338 (71s)
+[controle FT] época 4/5 loss=0.1511 acc_treino=0.9456 acc_val=0.9400 (77s)
+[controle FT] época 5/5 loss=0.1364 acc_treino=0.9526 acc_val=0.9402 (79s)
+  -> exportado modelos/controle_ft_fp32.ts
+  varredura poda s=0.00 acc_teste=0.9379
+  varredura poda s=0.30 acc_teste=0.9376
+  varredura poda s=0.50 acc_teste=0.9288
+  varredura poda s=0.60 acc_teste=0.8992
+  varredura poda s=0.70 acc_teste=0.8066
+  varredura poda s=0.80 acc_teste=0.4105
+  varredura poda s=0.85 acc_teste=0.2368
+  varredura poda s=0.90 acc_teste=0.1487
+  varredura poda s=0.95 acc_teste=0.1000
+[poda NE 50%] época 1/3 loss=0.1572 acc_treino=0.9442 acc_val=0.9368 (80s)
+[poda NE 50%] época 2/3 loss=0.1504 acc_treino=0.9466 acc_val=0.9396 (76s)
+[poda NE 50%] época 3/3 loss=0.1421 acc_treino=0.9494 acc_val=0.9438 (75s)
+  poda_ne50_fp32: esparsidade real=0.500
+  -> exportado modelos/poda_ne50_fp32.ts
+[poda NE 70%] época 1/3 loss=0.1660 acc_treino=0.9419 acc_val=0.9350 (70s)
+[poda NE 70%] época 2/3 loss=0.1565 acc_treino=0.9438 acc_val=0.9380 (75s)
+[poda NE 70%] época 3/3 loss=0.1484 acc_treino=0.9480 acc_val=0.9392 (72s)
+  poda_ne70_fp32: esparsidade real=0.700
+  -> exportado modelos/poda_ne70_fp32.ts
+[poda NE 90%] época 1/3 loss=0.2644 acc_treino=0.9147 acc_val=0.9186 (76s)
+[poda NE 90%] época 2/3 loss=0.2069 acc_treino=0.9293 acc_val=0.9284 (79s)
+[poda NE 90%] época 3/3 loss=0.1955 acc_treino=0.9318 acc_val=0.9330 (73s)
+  poda_ne90_fp32: esparsidade real=0.900
+  -> exportado modelos/poda_ne90_fp32.ts
+[poda E 30%] época 1/5 loss=0.2370 acc_treino=0.9187 acc_val=0.8912 (63s)
+[poda E 30%] época 2/5 loss=0.2174 acc_treino=0.9203 acc_val=0.9192 (61s)
+[poda E 30%] época 3/5 loss=0.2019 acc_treino=0.9278 acc_val=0.9270 (60s)
+[poda E 30%] época 4/5 loss=0.1762 acc_treino=0.9374 acc_val=0.9344 (61s)
+[poda E 30%] época 5/5 loss=0.1601 acc_treino=0.9444 acc_val=0.9354 (61s)
+  -> exportado modelos/poda_e30_fp32.ts
+[poda E 50%] época 1/5 loss=0.4020 acc_treino=0.8630 acc_val=0.8902 (37s)
+[poda E 50%] época 2/5 loss=0.2616 acc_treino=0.9065 acc_val=0.8950 (36s)
+[poda E 50%] época 3/5 loss=0.2367 acc_treino=0.9148 acc_val=0.9196 (35s)
+[poda E 50%] época 4/5 loss=0.2051 acc_treino=0.9267 acc_val=0.9258 (36s)
+[poda E 50%] época 5/5 loss=0.1856 acc_treino=0.9344 acc_val=0.9292 (37s)
+  -> exportado modelos/poda_e50_fp32.ts
+[poda E 70%] época 1/5 loss=0.6947 acc_treino=0.7670 acc_val=0.7862 (29s)
+[poda E 70%] época 2/5 loss=0.3581 acc_treino=0.8722 acc_val=0.8654 (29s)
+[poda E 70%] época 3/5 loss=0.3083 acc_treino=0.8902 acc_val=0.9018 (28s)
+[poda E 70%] época 4/5 loss=0.2721 acc_treino=0.9015 acc_val=0.9072 (29s)
+[poda E 70%] época 5/5 loss=0.2483 acc_treino=0.9108 acc_val=0.9096 (29s)
+  -> exportado modelos/poda_e70_fp32.ts
+  -> exportado modelos/quant_dinamica_int8.ts
+  PTQ calib=32: acc_teste=0.9375
+  PTQ calib=256: acc_teste=0.9380
+  PTQ calib=2048: acc_teste=0.9382
+  -> exportado modelos/ptq_int8.ts
+[QAT INT8] época 1/3 loss=0.1509 acc_treino=0.9477 acc_val=0.9392 (125s)
+[QAT INT8] época 2/3 loss=0.1468 acc_treino=0.9477 acc_val=0.9404 (142s)
+[QAT INT8] época 3/3 loss=0.1406 acc_treino=0.9494 acc_val=0.9416 (148s)
+  -> exportado modelos/qat_int8.ts
+  -> exportado modelos/poda_e50_ptq_int8.ts
+  pesos 8 bits: acc_teste=0.9382
+  pesos 6 bits: acc_teste=0.9377
+  pesos 4 bits: acc_teste=0.9239
+  pesos 3 bits: acc_teste=0.9092
+  pesos 2 bits: acc_teste=0.0998

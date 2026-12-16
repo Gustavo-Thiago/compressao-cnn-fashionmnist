@@ -1,0 +1,9 @@
+{
+  "nome": "baseline_fp32",
+  "descricao": "Original FP32",
+  "tecnica": "Baseline",
+  "macs": 20506954,
+  "params": 174970,
+  "params_nao_nulos": 174970,
+  "esparsidade": 0.0
+}

@@ -1,0 +1,32 @@
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{Resultados de todas as configurações no conjunto de teste (10\,000 imagens), com 1 thread.
+$\Delta$ = diferença de acurácia em relação ao baseline; $p$ = teste de McNemar exato contra o baseline;
+Parâm. = parâmetros não nulos (mil); Lat. = mediana com lote 1; Thr. = throughput com lote 256;
+Mem. = pico de RSS na inferência com lote 256. Latência, throughput e memória são medianas de 3
+execuções independentes em ordem aleatória.}
+\label{tab:principal}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\multirow{2}{*}{Configuração} & Acur. & $\Delta$ & \multirow{2}{*}{$p$} & Parâm. & MACs & Tam. & Lat. & Thr. & Mem. \\
+ & (\%) & (p.p.) & & (k) & (M) & (KB) & (ms) & (img/s) & (MB)\\
+\midrule
+Baseline FP32 & 93,79 & -- & -- & 175,0 & 20,5 & 693 & 1,142 & 1.866 & 128 \\
+Controle (+5 ép. FT) & 93,98 & +0,19 & 0,140 & 175,0 & 20,5 & 694 & 1,114 & 1.945 & 115 \\
+\addlinespace[2pt]
+Poda NE 50\% & 93,89 & +0,10 & 0,403 & 88,0 & 20,5 & 693 & 1,162 & 1.968 & 115 \\
+Poda NE 70\% & 93,67 & $-$0,12 & 0,331 & 53,3 & 20,5 & 693 & 1,119 & 1.897 & 128 \\
+Poda NE 90\% & 92,76 & $-$1,03 & $<$0,001 & 18,5 & 20,5 & 693 & 1,068 & 1.845 & 122 \\
+\addlinespace[2pt]
+Poda E 30\% & 93,47 & $-$0,32 & 0,038 & 83,1 & 9,8 & 334 & 0,719 & 2.670 & 92 \\
+Poda E 50\% & 92,78 & $-$1,01 & $<$0,001 & 44,2 & 5,2 & 184 & 0,486 & 4.575 & 78 \\
+Poda E 70\% & 91,30 & $-$2,49 & $<$0,001 & 15,1 & 1,6 & 70 & 0,276 & 7.049 & 56 \\
+\addlinespace[2pt]
+Quant. dinâmica INT8 & 93,84 & +0,05 & 0,302 & 175,0 & 20,5 & 693 & 1,105 & 1.856 & 128 \\
+PTQ INT8 & 93,82 & +0,03 & 0,766 & 175,0 & 20,5 & 206 & 0,746 & 11.902 & 50 \\
+QAT INT8 & 93,84 & +0,05 & 0,709 & 175,0 & 20,5 & 206 & 0,718 & 12.817 & 50 \\
+\addlinespace[2pt]
+\textbf{Poda E 50\% + PTQ} & 92,67 & $-$1,12 & $<$0,001 & 44,2 & 5,2 & 74 & 0,666 & 18.878 & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}

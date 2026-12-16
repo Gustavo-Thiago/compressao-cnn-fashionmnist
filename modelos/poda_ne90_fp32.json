@@ -1,0 +1,10 @@
+{
+  "nome": "poda_ne90_fp32",
+  "descricao": "Poda não estruturada 90% + FT",
+  "tecnica": "Poda não estruturada",
+  "macs": 20506954,
+  "params": 174970,
+  "params_nao_nulos": 18514,
+  "esparsidade": 0.9,
+  "tempo_otimizacao_s": 227.68932700157166
+}

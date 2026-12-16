@@ -1,0 +1,8 @@
+{
+  "nome": "qat_int8",
+  "descricao": "QAT INT8 (3 ép.)",
+  "tecnica": "Quantização",
+  "macs": 20506954,
+  "params": 174970,
+  "tempo_otimizacao_s": 414.83006525039673
+}

@@ -1,0 +1,111 @@
+% ============================================================================
+\section{Discussão dos resultados}\label{sec:discussao}
+
+\paragraph{Hipóteses.} \textbf{H1 confirmada}: a poda não estruturada zerou até 90\% dos pesos
+sem mudar nem a latência nem o tamanho do arquivo de implantação. Contar parâmetros não nulos
+superestima o ganho real, como alertam Blalock et~al.~\cite{blalock2020}. \textbf{H2 confirmada}:
+a poda estruturada trouxe aceleração real (até 4,1$\times$) em CPU comum. \textbf{H3 confirmada em
+parte}: a perda de acurácia da PTQ foi nula, mas o tamanho caiu 3,4$\times$ (e não 4$\times$), e a
+aceleração depende muito do tamanho do lote: 1,5$\times$ com lote 1 e 6,4$\times$ com lote 256.
+\textbf{H4 confirmada em parte}: no tamanho, no throughput e na memória os ganhos se somam
+(9,4$\times$, 10,1$\times$ e 3,9$\times$), mas a latência com lote 1 do modelo combinado (0,67~ms)
+foi pior que a da poda estruturada sozinha (0,49~ms).
+
+\paragraph{Por que o lote muda tudo.} Com uma imagem de 28$\times$28, cada camada faz pouca conta,
+e o tempo é dominado por custos fixos: despacho de cada operador, quantizar a entrada e
+desquantizar a saída, leitura de memória. Esses custos não diminuem com INT8, e por isso a
+latência do modelo quantizado parou em torno de 0,7~ms. Com lote de 256, a aritmética domina, e as
+instruções inteiras vetoriais (AVX-512 VNNI) processam 4$\times$ mais valores por instrução, o que
+explica o salto de 6--10$\times$ no throughput. A consequência prática é que \emph{a melhor técnica
+depende do regime de uso}:
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Resposta individual com baixa latência} (um sensor ou um app que classifica uma
+        imagem por vez): poda estruturada em FP32. Com E~30\%, 1,6$\times$ mais rápida e
+        $-$0,32\pp; com E~50\%, 2,4$\times$ e $-$1,0\pp.
+  \item \textbf{Processamento em lote ou servidor} (muitas imagens por segundo): PTQ INT8.
+        Ganha 6,4$\times$ em throughput sem perda mensurável, e a otimização leva 2~segundos.
+  \item \textbf{Memória ou armazenamento mínimos} (microcontrolador, atualização por rede): poda
+        estruturada + PTQ, com 74~KB e 33~MB de pico, se a perda de 1,1\pp for aceitável.
+\end{itemize}
+
+\paragraph{Custo da otimização.} As técnicas também diferem no esforço para aplicá-las. A PTQ
+levou 1,9~s e só precisou de 32 imagens sem rótulo para calibrar. A QAT levou 415~s e não trouxe
+ganho mensurável aqui. A poda estruturada exige ajuste fino (180--310~s) e dados rotulados. Para
+este modelo, a PTQ tem a melhor relação benefício/custo. A QAT só se justificaria abaixo de 8~bits,
+onde a varredura mostrou queda de acurácia.
+
+\paragraph{Comparação justa.} Três cuidados do protocolo mudaram as conclusões. (i) Sem o
+\emph{controle}, os +0,10\pp da poda NE~50\% poderiam ser lidos como ``a poda melhora a rede'', mas
+o próprio ajuste fino extra rende +0,19\pp. (ii) Na primeira rodada de medições, feita em ordem fixa,
+o baseline (medido primeiro) parecia 10\% mais lento que os modelos de mesma arquitetura. Com 3
+repetições em ordem aleatória e processos isolados, a diferença sumiu (0,98--1,07$\times$). Sem
+esse cuidado, a poda não estruturada teria um ganho de velocidade falso. (iii) O teste de McNemar
+separou diferenças reais ($p<0{,}001$ para NE~90\%, E~50\% e E~70\%) de flutuações (PTQ, QAT,
+NE~50/70\%).
+
+\paragraph{Limitações.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Uma semente de treino.} Os testes estatísticos medem a incerteza do conjunto de
+        teste, não a variação entre treinos. Pequenas diferenças de acurácia (menos de 0,3\pp)
+        podem mudar com outra semente.
+  \item \textbf{Modelo e base pequenos.} Em redes maiores (ResNet-50, imagens 224$\times$224) a
+        aritmética pesa mais que a sobrecarga fixa, e os ganhos de latência da quantização tendem
+        a ser maiores. Os números absolutos não se transferem diretamente.
+  \item \textbf{Ambiente.} Uma VM em nuvem com 2 vCPUs, sem controle de frequência; mitigamos com
+        repetições e processos isolados. Não medimos energia nem testamos GPU, microcontrolador ou
+        FPGA.
+  \item \textbf{Memória ao carregar.} O modelo INT8 mostrou aumento de RSS maior no carregamento
+        (10,7 contra 4,6~MB), efeito da inicialização dos kernels quantizados e do
+        reempacotamento de pesos, não do tamanho do modelo.
+  \item \textbf{Ferramentas.} A esparsidade não estruturada não foi testada com kernels esparsos.
+        INT4 foi apenas simulado. A API de quantização FX está sendo substituída no ecossistema
+        PyTorch (por PT2E/torchao), o que afeta a reprodutibilidade futura.
+\end{itemize}
+
+% ============================================================================
+\section{Conclusões e trabalhos futuros}\label{sec:conclusao}
+
+Comprimimos uma ResNet compacta treinada no Fashion-MNIST com poda e quantização e comparamos 12
+configurações em condições equivalentes. As conclusões principais são:
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{A quantização INT8 pós-treino é o melhor ponto de partida}: 3,4$\times$ menor,
+        6,4$\times$ mais throughput e 2,6$\times$ menos memória de pico, \emph{sem perda
+        estatisticamente significativa} de acurácia, com 2~segundos de esforço.
+  \item \textbf{A poda estruturada é o que reduz a latência com lote 1}: até 2,4$\times$ com
+        perda de cerca de 1\pp, mas exige ajuste fino.
+  \item \textbf{A poda não estruturada sozinha não acelera nada em CPU}: ela só reduz o arquivo
+        comprimido. Contar parâmetros não nulos engana.
+  \item \textbf{As técnicas se combinam}: poda estruturada 50\% + PTQ deu um modelo 9,4$\times$
+        menor e com 10$\times$ mais throughput, com perda de 1,1\pp.
+  \item \textbf{Medir importa}: MACs e parâmetros não preveem a latência real, e a ordem das
+        medições pode criar ganhos falsos.
+\end{enumerate}
+
+\textbf{Trabalhos futuros:} repetir o estudo com várias sementes e uma base maior (CIFAR-10);
+destilação de conhecimento para recuperar a perda da poda; poda gradual e esparsidade 2:4, que tem
+suporte em GPUs recentes; quantização INT4 real com QAT; e implantação em hardware de borda
+(Raspberry Pi, microcontrolador ou FPGA, como em \cite{barros2023}), medindo energia.
+
+% ============================================================================
+\section*{Contribuição dos integrantes}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Integrante & Contribuição \\
+\midrule
+Gustavo & Definição do problema e dos objetivos; base de dados e pré-processamento; redação da
+introdução, das conclusões e do resumo; abertura e fechamento do vídeo. \\
+Thales & Fundamentação teórica; implementação do modelo, do treino e das técnicas de poda e
+quantização; metodologia e pipeline; apresentação da fundamentação e do método no vídeo. \\
+Luis & Protocolo de benchmark e análise estatística; figuras e tabelas; resultados, discussão e
+limitações; demonstração no vídeo. \\
+Todos & Revisão do código, conferência dos números e revisão final do relatório. \\
+\bottomrule
+\end{tabularx}
+
+\section*{Declaração de uso de IA generativa}
+Conforme permitido nas orientações do projeto, o grupo usou o assistente de IA Claude (Anthropic)
+como apoio na escrita e revisão do código (em especial os scripts de benchmark e de figuras), na
+organização do texto e na preparação dos slides. Todas as decisões de projeto (tema, protocolo
+experimental, escolha das configurações e interpretação) foram discutidas pelo grupo. O grupo
+executou e conferiu o código e verificou os números deste relatório nos arquivos de resultados
+gerados pelo próprio código (\texttt{resultados/*.csv}), que acompanham o repositório.
